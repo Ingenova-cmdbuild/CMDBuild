@@ -1,0 +1,33 @@
+# Variables de entorno (contienen credenciales)
+.env
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+logs/
+
+# Volúmenes de Docker (si se crean localmente)
+volumes/
+data/
+
+# Archivos temporales
+*.tmp
+*.temp
+
+# Backups de base de datos
+*.sql
+*.sql.gz
+*.dump
+*.dump.xz
+
+files/*.war

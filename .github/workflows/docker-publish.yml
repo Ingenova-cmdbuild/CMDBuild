@@ -1,0 +1,65 @@
+name: Docker Build and Push
+
+on:
+  push:
+    tags:
+      - 'v4.1.0-r*'  # Tags como v2.4-r1, v2.4-r2, etc.
+      - 'v*.*.*'   # También acepta vX.Y.Z por compatibilidad
+  workflow_dispatch:
+
+env:
+  REGISTRY: docker.io
+  # Cambia esto por tu usuario de Docker Hub
+  IMAGE_NAME: jairo2020/cmdbuild
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      
+      - name: Extract metadata (tags, labels)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE_NAME }}
+          tags: |
+            # Solo el tag específico de la versión (ej: 2.4-r1)
+            type=match,pattern=v(.*),group=1
+          flavor: |
+            latest=false
+      
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          platforms: linux/amd64
+      
+      - name: Update Docker Hub description
+        continue-on-error: true  # No fallar si esto falla
+        uses: peter-evans/dockerhub-description@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}  # Puede ser token o password
+          repository: ${{ env.IMAGE_NAME }}
+          short-description: "CMDBuild 4.1.0 con Docker - Tomcat 10 + PostgreSQL 17 + PostGIS 3.6"
+          readme-filepath: ./README-DOCKERHUB.md

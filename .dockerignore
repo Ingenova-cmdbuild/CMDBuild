@@ -1,0 +1,53 @@
+# Variables de entorno
+.env
+
+# Git
+.git/
+.gitignore
+.github/
+
+# Documentación
+README.md
+README-DOCKERHUB.md
+CHANGELOG.md
+info.md
+
+# Archivos de ejemplo
+example.env
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Volúmenes y datos
+volumes/
+data/
+
+# Archivos temporales
+*.tmp
+*.temp
+
+# Backups
+*.sql
+*.sql.gz
+*.dump
+
+# Node modules (si existieran)
+node_modules/
+npm-debug.log
+
+# Python (si existieran)
+__pycache__/
+*.py[cod]
+*.so
+.Python

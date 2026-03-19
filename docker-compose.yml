@@ -1,0 +1,58 @@
+services:
+    postgres:
+        image: postgis/postgis:17-3.6-alpine
+        container_name: postgres-sql
+        volumes:
+            - cmdbuild-db:/var/lib/postgresql/data
+            # Descomente las líneas siguientes solo si desea exponer el puerto de PostgreSQL al host. Esto puede ser útil para desarrollo o administración directa, pero no es recomendado para producción.
+        ports:
+            - "5433:5432"
+        environment:
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+            POSTGRES_USER: ${POSTGRES_USER}
+            POSTGRES_DB: ${POSTGRES_DB}
+        command: postgres -c max_connections=300 -c log_min_messages=LOG
+        restart: always
+        networks:
+            - cmdbuild-network
+        healthcheck:
+            test: [ "CMD-SHELL", "pg_isready -d $$POSTGRES_DB -U $$POSTGRES_USER" ]
+            interval: 10s
+            timeout: 3s
+            retries: 3
+            start_period: 5s
+
+    cmdbuild:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        image: cmdbuild:4.1.0
+        container_name: cmdbuild-4.1.0
+        restart: always
+        depends_on:
+            postgres:
+                condition: service_healthy
+        ports:
+            - "${CMDBUILD_PORT}:8080"
+        volumes:
+            - cmdbuild-tomcat:/usr/local/tomcat
+        environment:
+            POSTGRES_USER: ${POSTGRES_USER}
+            POSTGRES_PASS: ${POSTGRES_PASSWORD}
+            POSTGRES_PORT: ${POSTGRES_PORT}
+            POSTGRES_HOST: ${POSTGRES_HOST}
+            POSTGRES_DB: ${CMDBUILD_POSTGRES_DB}
+            JAVA_OPTS: ${JAVA_OPTS}
+            CMDBUILD_DUMP: ${CMDBUILD_DUMP}
+        networks:
+            - cmdbuild-network
+
+volumes:
+    cmdbuild-db:
+    cmdbuild-tomcat:
+
+
+networks:
+    cmdbuild-network:
+        name: cmdbuild-network
+        driver: bridge
